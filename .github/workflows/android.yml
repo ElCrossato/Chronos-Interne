@@ -35,6 +35,10 @@ jobs:
       - name: Générer les icônes Android
         run: npx @capacitor/assets generate --android
       - run: cd android && chmod +x gradlew && ./gradlew assembleDebug
+      - name: Afficher les empreintes SHA Android
+        run: |
+          cd android
+          ./gradlew signingReport
       - uses: actions/upload-artifact@v4
         with:
           name: chronos-interne-apk-debug
