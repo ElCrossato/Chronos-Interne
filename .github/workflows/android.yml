@@ -34,7 +34,33 @@ jobs:
 
       - name: Générer les icônes Android
         run: npx @capacitor/assets generate --android
-      - run: cd android && chmod +x gradlew && ./gradlew assembleDebug
+      
+      - name: Compiler Android
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Signer APK avec la cle permanente
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 --decode > /tmp/chronos-interne.keystore
+          chmod 600 /tmp/chronos-interne.keystore
+
+          APKSIGNER="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -n 1)/apksigner"
+
+          "$APKSIGNER" sign \
+            --ks /tmp/chronos-interne.keystore \
+            --ks-key-alias chronosinterne \
+            --ks-pass env:KEYSTORE_PASSWORD \
+            --key-pass env:KEYSTORE_PASSWORD \
+            --out android/app/build/outputs/apk/debug/chronos-interne-signed.apk \
+            android/app/build/outputs/apk/debug/app-debug.apk
+
+          "$APKSIGNER" verify --verbose \
+            android/app/build/outputs/apk/debug/chronos-interne-signed.apk
       - name: Afficher les empreintes SHA Android
         run: |
           cd android
