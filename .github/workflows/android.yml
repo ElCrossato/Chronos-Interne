@@ -67,5 +67,6 @@ jobs:
           ./gradlew signingReport
       - uses: actions/upload-artifact@v4
         with:
-          name: chronos-interne-apk-debug
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: chronos-interne-apk-signed
+          path: android/app/build/outputs/apk/debug/chronos-interne-signed.apk
+
