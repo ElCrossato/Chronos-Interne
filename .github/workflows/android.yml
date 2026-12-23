@@ -23,6 +23,17 @@ jobs:
           VITE_FIREBASE_PROJECT_ID: ${{ secrets.VITE_FIREBASE_PROJECT_ID }}
           VITE_FIREBASE_APP_ID: ${{ secrets.VITE_FIREBASE_APP_ID }}
       - run: npx cap add android && npx cap sync android
+      
+      - name: Installer le générateur d'icônes
+        run: npm install --no-save @capacitor/assets
+
+      - name: Préparer l'icône Chronos Interne
+        run: |
+          mkdir -p assets
+          cp Chronos-Interne-Icon.png assets/icon.png
+
+      - name: Générer les icônes Android
+        run: npx @capacitor/assets generate --android
       - run: cd android && chmod +x gradlew && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
         with:
